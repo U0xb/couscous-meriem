@@ -31,8 +31,22 @@ jobs:
       - name: Publish to the deploy branch
         run: |
           mkdir out
-          cp -r dist package.json package-lock.json server.cjs .cpanel.yml out/
-          printf 'node_modules/\n.env\ntmp/\n' > out/.gitignore
+          cp -r dist server.cjs .cpanel.yml out/
+          # The build is self-contained (all dependencies bundled), so the hosting has nothing
+          # to install or compile: "build" does nothing and "start" runs the server.
+          cat > out/package.json <<'JSON'
+          {
+            "name": "couscous-meriem",
+            "private": true,
+            "engines": { "node": ">=22" },
+            "scripts": {
+              "build": "echo Already built by GitHub Actions",
+              "start": "node server.cjs"
+            }
+          }
+          JSON
+          printf '%s
+' node_modules/ .env tmp/ > out/.gitignore
           cd out
           git init -q -b deploy
           git add -A

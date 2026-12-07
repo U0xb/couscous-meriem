@@ -13,4 +13,7 @@ export default defineConfig({
   // Astro's origin check reject every form. The forms are public and use no cookies or
   // sessions, so the check protects nothing here; spam is handled in src/lib/mailer.ts.
   security: { checkOrigin: false },
+  // Bundle every dependency into dist/server, so the hosting only needs Node:
+  // no `npm install` and no build there (see .github/workflows/deploy.yml).
+  vite: { ssr: { noExternal: true } },
 });

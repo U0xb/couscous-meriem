@@ -1,0 +1,41 @@
+# On every push to main: build the site and publish the ready-to-run result
+# on the "deploy" branch. cPanel pulls that branch (no build on the hosting).
+name: Build for cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          # Optional repo variable (Settings → Secrets and variables → Actions → Variables)
+          SITE_URL: ${{ vars.SITE_URL }}
+      - name: Publish to the deploy branch
+        run: |
+          mkdir out
+          cp -r dist package.json package-lock.json server.cjs .cpanel.yml out/
+          printf 'node_modules/\n.env\ntmp/\n' > out/.gitignore
+          cd out
+          git init -q -b deploy
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -q -m "Build of ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deploy

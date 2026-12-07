@@ -1,13 +1,18 @@
 import type { APIRoute } from 'astro';
 import {
-  htmlPage, isEmail, isPhone, json, rateLimited, readBody, renderRows, sendMail, str, strList, wantsHtml,
+  clientIp, htmlPage, isEmail, isPhone, json, rateLimited, readBody, renderRows, sendMail, str, strList, wantsHtml,
 } from '../../lib/mailer';
 
 export const prerender = false;
 
 const LANG_LABEL: Record<string, string> = { fr: 'Français', en: 'Anglais', ar: 'Arabe' };
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+export const POST: APIRoute = async (ctx) => {
+  const { request } = ctx;
+  return handle(request, clientIp(request, () => ctx.clientAddress));
+};
+
+async function handle(request: Request, ip: string): Promise<Response> {
   const html = wantsHtml(request);
   const back = request.headers.get('referer') || '/evenements';
   const body = await readBody(request).catch(() => ({}) as Record<string, unknown>);
@@ -15,7 +20,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   // Honeypot: bots fill every field. Pretend it worked.
   if (str(body.website)) return html ? htmlPage('Merci !', back, true) : json({ ok: true });
 
-  if (rateLimited(clientAddress || 'unknown')) {
+  if (rateLimited(ip)) {
     return html ? htmlPage('Trop de demandes. Réessayez dans quelques minutes.', back, false) : json({ ok: false, error: 'rate' }, 429);
   }
 

@@ -100,6 +100,13 @@ export const strList = (v: unknown) => (Array.isArray(v) ? v.map((x) => str(x, 2
 export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 export const isPhone = (s: string) => s.replace(/[^\d]/g, '').length >= 9;
 
+/** Visitor IP. Behind a proxy (cPanel) the socket address is the proxy's, so prefer its header. */
+export function clientIp(request: Request, socketAddress: () => string) {
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0].trim();
+  if (forwarded) return forwarded;
+  try { return socketAddress() || 'unknown'; } catch { return 'unknown'; }
+}
+
 /** Very small in-memory rate limiter: `limit` requests per IP per window. */
 const hits = new Map<string, number[]>();
 export function rateLimited(ip: string, limit = 5, windowMs = 10 * 60 * 1000) {

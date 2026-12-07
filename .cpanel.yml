@@ -1,0 +1,6 @@
+---
+# Run by cPanel's "Git Version Control" on each deployment: restarts the Node app.
+deployment:
+  tasks:
+    - /bin/mkdir -p tmp
+    - /bin/touch tmp/restart.txt

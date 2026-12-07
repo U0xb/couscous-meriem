@@ -45,8 +45,9 @@ jobs:
             }
           }
           JSON
-          printf '%s
-' node_modules/ .env tmp/ > out/.gitignore
+          echo "node_modules/" > out/.gitignore
+          echo ".env" >> out/.gitignore
+          echo "tmp/" >> out/.gitignore
           cd out
           git init -q -b deploy
           git add -A

@@ -1,0 +1,233 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import MenuRow from '../../components/MenuRow.astro';
+import { categories, menu } from '../../data/menu';
+import { site } from '../../data/site';
+import { langMeta, langPaths, useT, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+---
+<Base lang={lang} slug="click-collect" title={t('nav.cc')}>
+  <PageHero eyebrow={t('cc.eyebrow')} title={t('cc.title')} lead={t('cc.lead')} />
+
+  <section class="section cc">
+    <div class="wrap cc-grid">
+      <div class="cc-menu">
+        {categories.map((c) => {
+          const items = menu.filter((m) => m.category === c && m.price != null);
+          return (
+            <section class="cc-cat" aria-labelledby={`cc-${c}`}>
+              <h2 id={`cc-${c}`}>{t(`cat.${c}`)}</h2>
+              {items.length ? (
+                <ul class="rows">
+                  {items.map((item) => <MenuRow item={item} lang={lang} orderable />)}
+                </ul>
+              ) : (
+                <p class="cc-note">
+                  {t('cc.pastriesNote')}{' '}
+                  {site.phone && <a href={`tel:${site.phone.replace(/\s/g, '')}`} dir="ltr">{site.phone}</a>}
+                </p>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <aside class="cart" id="panier" aria-labelledby="cart-title">
+        <form
+          class="form cart-form"
+          action="/api/commande"
+          method="post"
+          novalidate
+          data-cc-form
+          data-sending={t('form.sending')}
+          data-success={t('cc.success')}
+          data-error={t('form.error')}
+          data-invalid={t('form.invalid')}
+          data-closed={t('cc.closedSlot')}
+          data-locale={lang === 'ar' ? 'fr-FR' : langMeta[lang].locale}
+        >
+          <h2 id="cart-title">{t('cc.cart')}</h2>
+          <p class="cart-empty" data-empty>{t('cc.empty')}</p>
+          <ul class="cart-lines" data-lines></ul>
+          <p class="cart-total" data-total-row hidden>
+            <span>{t('cc.total')}</span><strong data-total dir="ltr"></strong>
+          </p>
+          <input type="hidden" name="cart" data-cart-input />
+          <input type="hidden" name="lang" value={lang} />
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+          <div class="form-grid two">
+            <div class="field">
+              <label for="c-date">{t('cc.pickupDate')}</label>
+              <input class="input" id="c-date" name="date" type="date" required data-min-today />
+            </div>
+            <div class="field">
+              <label for="c-time">{t('cc.pickupTime')}</label>
+              <input class="input" id="c-time" name="time" type="time" min="09:00" max="21:00" step="900" required />
+            </div>
+          </div>
+          <p class="hint">{t('cc.minDelay')}</p>
+          <div class="field">
+            <label for="c-name">{t('form.name')}</label>
+            <input class="input" id="c-name" name="name" required minlength="2" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="c-phone">{t('form.phone')}</label>
+            <input class="input" id="c-phone" name="phone" type="tel" required pattern="[0-9 +().\-]{9,}" autocomplete="tel" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="c-note">{t('cc.note')} <span class="opt">({t('form.optional')})</span></label>
+            <textarea class="input" id="c-note" name="note" rows="2" maxlength="1000"></textarea>
+          </div>
+          <p class="pay">{t('cc.payInfo')}</p>
+          <div class="form-status" role="status" aria-live="polite" data-status></div>
+          <button class="btn btn--primary" type="submit">{t('cc.submit')}</button>
+        </form>
+      </aside>
+    </div>
+
+    <a class="cart-bar" href="#panier" data-cart-bar hidden>
+      <span>{t('cc.viewCart')} (<span data-count>0</span>)</span>
+      <strong data-bar-total dir="ltr"></strong>
+    </a>
+  </section>
+</Base>
+
+<style>
+  .cc { padding-top: clamp(2rem, 5vw, 3.5rem); }
+  .cc-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .cc-cat + .cc-cat { margin-top: 3rem; }
+  .cc-cat h2 { font-size: var(--step-2); padding-bottom: 0.4rem; border-bottom: 2px solid var(--olivier); }
+  .rows { list-style: none; padding: 0; margin: 0; }
+  .cc-note { padding-block: 1.2rem; color: var(--ink-soft); }
+  .cc-note a { color: var(--olivier); font-weight: 600; }
+
+  .cart { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  .cart-form {
+    background: var(--paper); padding: clamp(1.4rem, 3vw, 2rem);
+    border-radius: 999px 999px var(--radius) var(--radius) / 90px 90px var(--radius) var(--radius);
+    padding-top: 3rem;
+    box-shadow: 0 0 0 1px var(--line), 0 30px 60px -40px rgb(29 42 25 / 0.35);
+    gap: 1rem;
+  }
+  .cart-form h2 { font-size: var(--step-2); text-align: center; }
+  .cart-empty { color: var(--ink-soft); text-align: center; font-size: 0.95rem; }
+  .cart-lines { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+  .cart-lines :global(li) { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.95rem; }
+  .cart-lines :global(.q) { color: var(--olivier); font-weight: 600; margin-inline-end: 0.4rem; }
+  .cart-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 0.8rem; border-top: 1px dashed var(--line); }
+  .cart-total strong { font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); color: var(--olivier); }
+  .two { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .hint, .pay { font-size: 0.85rem; color: var(--ink-soft); }
+  .pay { font-weight: 500; color: var(--olivier); }
+  .cart-form .btn { width: 100%; }
+  .opt { font-weight: 400; color: var(--ink-soft); font-size: 0.85rem; }
+
+  .cart-bar {
+    position: fixed; inset-inline: 1rem; bottom: 1rem; z-index: 40;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 0.9rem 1.3rem; border-radius: 999px;
+    background: var(--cedre); color: var(--semoule); text-decoration: none; font-weight: 500;
+    box-shadow: 0 12px 30px -10px rgb(29 42 25 / 0.6);
+  }
+  .cart-bar strong { color: var(--miel-clair); }
+
+  @media (min-width: 961px) { .cart-bar { display: none !important; } }
+  @media (max-width: 960px) {
+    .cc-grid { grid-template-columns: 1fr; }
+    .cart { position: static; }
+    .cc { padding-bottom: 6rem; }
+  }
+</style>
+
+<script>
+  import { enhanceForm } from '../../lib/submit-form';
+  import { isOpenAt } from '../../data/site';
+
+  const form = document.querySelector<HTMLFormElement>('[data-cc-form]');
+  if (form) {
+    const fmt = new Intl.NumberFormat(form.dataset.locale, { style: 'currency', currency: 'EUR' });
+    const cart = new Map<string, number>();
+    const rows = document.querySelectorAll<HTMLLIElement>('[data-item]');
+    const linesEl = form.querySelector<HTMLUListElement>('[data-lines]')!;
+    const emptyEl = form.querySelector<HTMLElement>('[data-empty]')!;
+    const totalRow = form.querySelector<HTMLElement>('[data-total-row]')!;
+    const totalEl = form.querySelector<HTMLElement>('[data-total]')!;
+    const cartInput = form.querySelector<HTMLInputElement>('[data-cart-input]')!;
+    const bar = document.querySelector<HTMLElement>('[data-cart-bar]');
+
+    const render = () => {
+      let total = 0;
+      let count = 0;
+      linesEl.replaceChildren();
+      rows.forEach((row) => {
+        const id = row.dataset.item!;
+        const qty = cart.get(id) ?? 0;
+        row.querySelector('[data-qty]')!.textContent = String(qty);
+        row.querySelector<HTMLButtonElement>('[data-dec]')!.disabled = qty === 0;
+        row.classList.toggle('is-selected', qty > 0);
+        if (!qty) return;
+        const price = Number(row.dataset.price);
+        total += qty * price;
+        count += qty;
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        const q = document.createElement('span');
+        q.className = 'q';
+        q.textContent = `${qty}×`;
+        name.append(q, row.dataset.name ?? '');
+        const amount = document.createElement('span');
+        amount.dir = 'ltr';
+        amount.textContent = fmt.format(qty * price);
+        li.append(name, amount);
+        linesEl.append(li);
+      });
+      emptyEl.hidden = count > 0;
+      totalRow.hidden = count === 0;
+      totalEl.textContent = fmt.format(total);
+      cartInput.value = JSON.stringify(Object.fromEntries(cart));
+      if (bar) {
+        bar.hidden = count === 0;
+        bar.querySelector('[data-count]')!.textContent = String(count);
+        bar.querySelector('[data-bar-total]')!.textContent = fmt.format(total);
+      }
+    };
+
+    rows.forEach((row) => {
+      const id = row.dataset.item!;
+      row.querySelector('[data-inc]')?.addEventListener('click', () => { cart.set(id, Math.min((cart.get(id) ?? 0) + 1, 99)); render(); });
+      row.querySelector('[data-dec]')?.addEventListener('click', () => {
+        const q = (cart.get(id) ?? 0) - 1;
+        q > 0 ? cart.set(id, q) : cart.delete(id);
+        render();
+      });
+    });
+
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    form.querySelectorAll<HTMLInputElement>('[data-min-today]').forEach((i) => (i.min = today.toISOString().slice(0, 10)));
+
+    // Pickup time must fall within opening hours.
+    const dateEl = form.querySelector<HTMLInputElement>('[name="date"]')!;
+    const timeEl = form.querySelector<HTMLInputElement>('[name="time"]')!;
+    const checkSlot = () => {
+      const ok = !dateEl.value || !timeEl.value || isOpenAt(dateEl.value, timeEl.value);
+      timeEl.setCustomValidity(ok ? '' : form.dataset.closed ?? '');
+      dateEl.setCustomValidity(ok ? '' : form.dataset.closed ?? '');
+      return ok;
+    };
+    dateEl.addEventListener('change', checkSlot);
+    timeEl.addEventListener('change', checkSlot);
+
+    enhanceForm(form, {
+      validate: () => (cart.size ? [] : ['cart']),
+      invalidMessage: () => (checkSlot() ? undefined : form.dataset.closed),
+      onSuccess: () => { cart.clear(); render(); },
+    });
+    render();
+  }
+</script>

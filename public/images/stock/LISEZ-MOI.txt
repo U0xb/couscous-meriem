@@ -1,0 +1,10 @@
+Photos provisoires (domaine public / CC0, trouvées via openverse.org).
+À remplacer par les vraies photos de la boutique : voir src/data/photos.ts.
+
+couscous.jpg          flickr.com  "Moroccan Tfaya Couscous, Tangier, Morocco"
+patisseries.jpg       flickr.com  "Baklava"
+sandwichs.jpg         rawpixel.com "Free toasted sandwich fries image"
+fete.jpg              rawpixel.com "Free dessert glass event table"
+plateaux.jpg          flickr.com  "Eid Mubarak 2013"
+couscous-invites.jpg  Wikimedia Commons "Chicken couscous in Tangier"
+table-sucree.jpg      pd.w.org    "Moroccan mint tea"

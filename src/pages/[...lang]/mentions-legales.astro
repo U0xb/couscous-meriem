@@ -1,0 +1,79 @@
+---
+// Legal notice + privacy policy. The legal text is in French on every language version.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { site } from '../../data/site';
+import { langPaths, useT, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const c = site.company;
+const todo = (v: string, label: string) => v || `[à compléter : ${label}]`;
+const addr = `${site.address.street}, ${site.address.zip} ${site.address.city}`;
+---
+<Base lang={lang} slug="mentions-legales" title={t('nav.legal')}>
+  <PageHero eyebrow={site.legalName} title={t('nav.legal')} lead={t('legal.lead')} />
+
+  <section class="section">
+    <div class="wrap legal" lang="fr" dir="ltr">
+      <h2>Éditeur du site</h2>
+      <p>
+        Le site couscousmeriem.fr est édité par la société <strong>{c.name}</strong>, {c.form}
+        {c.capital && <> au capital de {c.capital}</>}, exploitant l’enseigne « {site.legalName} ».<br />
+        Siège social : {addr}<br />
+        SIREN : {c.siren} — RCS Rouen<br />
+        Téléphone : {site.phone}<br />
+        E-mail : <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+      <p>Directeur de la publication : <span class:list={{ todo: !c.director }}>{todo(c.director, 'nom du président')}</span></p>
+
+      <h2>Hébergement</h2>
+      <p>
+        {site.host.name} — <a href={site.host.website} rel="noopener">{site.host.website.replace('https://', '')}</a><br />
+        <span class:list={{ todo: !site.host.address }}>{todo(site.host.address, 'adresse de l’hébergeur')}</span>
+      </p>
+
+      <h2>Propriété intellectuelle</h2>
+      <p>
+        Les textes, logos, photographies et éléments graphiques de ce site appartiennent à {c.name} ou sont
+        utilisés avec autorisation. Toute reproduction sans accord écrit préalable est interdite.
+      </p>
+
+      <h2>Données personnelles</h2>
+      <p>
+        Le site collecte des données uniquement via le formulaire de demande de devis et le formulaire de
+        commande click &amp; collect : nom, téléphone, e-mail (devis), détails de l’événement ou de la commande.
+      </p>
+      <ul>
+        <li><strong>Finalité :</strong> répondre à votre demande de devis ou préparer votre commande.</li>
+        <li><strong>Base légale :</strong> mesures précontractuelles prises à votre demande (article 6.1.b du RGPD).</li>
+        <li><strong>Destinataire :</strong> uniquement {c.name}. Les données ne sont ni vendues ni cédées.</li>
+        <li><strong>Durée de conservation :</strong> 3 ans à compter du dernier contact pour les demandes de devis ; le temps nécessaire au traitement pour les commandes, puis selon les obligations comptables.</li>
+      </ul>
+      <p>
+        Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition sur vos
+        données. Pour l’exercer, écrivez à <a href={`mailto:${site.email}`}>{site.email}</a> ou à l’adresse du
+        siège. Vous pouvez aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).
+      </p>
+
+      <h2>Cookies</h2>
+      <p>
+        Le site ne dépose aucun cookie publicitaire ni de mesure d’audience. La carte Google Maps n’est chargée
+        que si vous cliquez sur « Afficher la carte » ; Google peut alors déposer ses propres cookies.
+        Les liens vers Instagram et Facebook vous mènent vers ces services, soumis à leurs propres règles.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal { max-width: 46rem; }
+  .legal { font-family: var(--font-body); }
+  .legal h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.1; font-size: var(--step-2); margin: 2.5rem 0 0.8rem; color: var(--olivier); }
+  h2:first-child { margin-top: 0; }
+  p, ul { margin-block: 0 1rem; }
+  li { margin-bottom: 0.4rem; }
+  a { color: var(--olivier); }
+  .todo { background: rgb(212 154 42 / 0.25); padding: 0 0.3rem; border-radius: 4px; }
+</style>

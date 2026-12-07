@@ -1,0 +1,77 @@
+---
+import type { MenuItem } from '../data/menu';
+import { formatPrice, useT, type Lang } from '../i18n/ui';
+
+interface Props { item: MenuItem; lang: Lang; orderable?: boolean }
+const { item, lang, orderable = false } = Astro.props;
+const t = useT(lang);
+const unit = t(`unit.${item.unit}`);
+// Show the dish's name in the "other" script: Arabic on FR/EN pages, French on the AR page.
+const alt = lang === 'ar' ? item.name.fr : item.name.ar;
+---
+<li class="row" data-item={orderable ? item.id : undefined} data-price={item.price} data-name={item.name[lang]}>
+  <div class="row-main">
+    <div class="row-head">
+      <h3>{item.name[lang]}</h3>
+      <span class="alt" lang={lang === 'ar' ? 'fr' : 'ar'} dir={lang === 'ar' ? 'ltr' : 'rtl'}>{alt}</span>
+      <span class="leader" aria-hidden="true"></span>
+      {item.price != null ? (
+        <span class="price">
+          <strong dir="ltr">{formatPrice(lang, item.price)}</strong>
+          {unit && <small>{unit}</small>}
+        </span>
+      ) : (
+        <span class="price price--shop"><small>{t('menu.priceInShop')}</small></span>
+      )}
+    </div>
+    <p class="desc">{item.desc[lang]}</p>
+    {item.tags?.length && (
+      <ul class="tags">
+        {item.tags.map((tag) => <li class:list={['tag', `tag--${tag}`]}>{t(`tag.${tag}`)}</li>)}
+      </ul>
+    )}
+  </div>
+  {orderable && (
+    <div class="stepper" data-stepper>
+      <button type="button" class="step" data-dec aria-label={`${t('cc.remove')} — ${item.name[lang]}`} disabled>−</button>
+      <output class="qty" data-qty aria-live="polite">0</output>
+      <button type="button" class="step step--add" data-inc aria-label={`${t('cc.add')} — ${item.name[lang]}`}>+</button>
+    </div>
+  )}
+</li>
+
+<style>
+  .row { display: flex; gap: 1.2rem; align-items: center; padding-block: 1.3rem; border-bottom: 1px solid var(--line); }
+  .row-main { flex: 1; min-width: 0; }
+  .row-head { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+  h3 { font-size: var(--step-1); }
+  .alt { font-family: var(--font-ar-display); color: #b07d1c; font-size: 1.25rem; line-height: 1; }
+  .alt[lang='fr'] { font-family: var(--font-body); font-size: 0.9rem; color: #9a7020; }
+  .leader { flex: 1; min-width: 1.5rem; border-bottom: 2px dotted rgb(67 96 57 / 0.35); translate: 0 -0.3em; }
+  .price { display: inline-flex; align-items: baseline; gap: 0.35rem; white-space: nowrap; }
+  .price strong { font-family: var(--font-display); font-weight: 400; font-size: var(--step-1); color: var(--olivier); }
+  .price small { font-size: 0.8rem; color: var(--ink-soft); }
+  .price--shop small { font-size: 0.85rem; font-style: italic; }
+  .desc { color: var(--ink-soft); margin-top: 0.3rem; max-width: 40rem; }
+  .tags { display: flex; gap: 0.4rem; list-style: none; padding: 0; margin: 0.6rem 0 0; }
+
+  .stepper { display: flex; align-items: center; gap: 0.3rem; border: 1.5px solid var(--line); border-radius: 999px; padding: 0.2rem; background: var(--paper); flex: none; }
+  .step {
+    width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+    background: transparent; font-size: 1.3rem; line-height: 1; color: var(--olivier);
+    transition: background 0.15s;
+  }
+  .step:hover:not([disabled]) { background: rgb(67 96 57 / 0.1); }
+  .step[disabled] { opacity: 0.3; cursor: default; }
+  .step--add { background: var(--olivier); color: var(--paper); }
+  .step--add:hover { background: var(--olivier-2) !important; }
+  .qty { min-width: 1.6rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .row.is-selected .stepper { border-color: var(--olivier); }
+
+  @media (max-width: 560px) {
+    .row { flex-direction: column; align-items: stretch; }
+    .leader { display: none; }
+    .price { margin-inline-start: auto; }
+    .stepper { align-self: flex-end; }
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import { ui, useList, useT, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const list = useList(lang);
+// Option values are always sent in French so the shop receives readable emails.
+const fr = (key: keyof (typeof ui)['fr']) => ui.fr[key].split('|');
+const pair = (key: keyof (typeof ui)['fr']) => list(key).map((label, i) => ({ label, value: fr(key)[i] }));
+---
+<form
+  class="form quote-form"
+  action="/api/devis"
+  method="post"
+  novalidate
+  data-quote-form
+  data-sending={t('form.sending')}
+  data-success={t('form.successQuote')}
+  data-error={t('form.error')}
+  data-invalid={t('form.invalid')}
+>
+  <input type="hidden" name="lang" value={lang} />
+  <div class="hp" aria-hidden="true">
+    <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="q-name">{t('form.name')}</label>
+      <input class="input" id="q-name" name="name" required minlength="2" autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for="q-phone">{t('form.phone')}</label>
+      <input class="input" id="q-phone" name="phone" type="tel" required pattern="[0-9 +().\-]{9,}" autocomplete="tel" dir="ltr" />
+    </div>
+    <div class="field">
+      <label for="q-email">{t('form.email')}</label>
+      <input class="input" id="q-email" name="email" type="email" required autocomplete="email" dir="ltr" />
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="q-type">{t('form.eventType')}</label>
+      <select class="input" id="q-type" name="eventType" required>
+        <option value="" disabled selected>—</option>
+        {pair('form.eventTypes').map((o) => <option value={o.value}>{o.label}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="q-date">{t('form.date')}</label>
+      <input class="input" id="q-date" name="date" type="date" required data-min-today />
+    </div>
+    <div class="field">
+      <label for="q-guests">{t('form.guests')}</label>
+      <input class="input" id="q-guests" name="guests" type="number" min="1" max="5000" inputmode="numeric" required />
+    </div>
+  </div>
+
+  <fieldset class="field">
+    <legend>{t('form.products')} <span class="opt">({t('form.optional')})</span></legend>
+    <div class="choices">
+      {pair('form.productList').map((o) => (
+        <label class="choice"><input type="checkbox" name="products[]" value={o.value} /><span>{o.label}</span></label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="form-grid">
+    <fieldset class="field">
+      <legend>{t('form.delivery')}</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="delivery" value={ui.fr['form.pickup']} checked data-delivery="pickup" /><span>{t('form.pickup')}</span></label>
+        <label class="choice"><input type="radio" name="delivery" value={ui.fr['form.deliver']} data-delivery="deliver" /><span>{t('form.deliver')}</span></label>
+      </div>
+    </fieldset>
+    <div class="field" data-place hidden>
+      <label for="q-place">{t('form.place')}</label>
+      <input class="input" id="q-place" name="place" autocomplete="address-level2" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="q-budget">{t('form.budget')} <span class="opt">({t('form.optional')})</span></label>
+    <select class="input" id="q-budget" name="budget">
+      {pair('form.budgetOptions').map((o) => <option value={o.value}>{o.label}</option>)}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="q-message">{t('form.message')} <span class="opt">({t('form.optional')})</span></label>
+    <textarea class="input" id="q-message" name="message" maxlength="4000" placeholder={t('form.messageHint')}></textarea>
+  </div>
+
+  <label class="consent">
+    <input type="checkbox" name="consent" value="1" required />
+    <span>{t('form.consent')}</span>
+  </label>
+
+  <div class="form-status" role="status" aria-live="polite" data-status></div>
+
+  <div>
+    <button class="btn btn--primary submit" type="submit">{t('form.submitQuote')}</button>
+  </div>
+</form>
+
+<style>
+  .quote-form { background: var(--paper); padding: clamp(1.5rem, 4vw, 2.75rem); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -40px rgb(29 42 25 / 0.35); }
+  .submit { min-width: min(100%, 18rem); }
+</style>
+
+<script>
+  import { enhanceForm } from '../lib/submit-form';
+
+  document.querySelectorAll<HTMLFormElement>('[data-quote-form]').forEach((form) => {
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    form.querySelectorAll<HTMLInputElement>('[data-min-today]').forEach((i) => (i.min = today.toISOString().slice(0, 10)));
+
+    const place = form.querySelector<HTMLElement>('[data-place]');
+    const placeInput = place?.querySelector('input');
+    const syncPlace = () => {
+      const deliver = form.querySelector<HTMLInputElement>('[data-delivery="deliver"]')?.checked ?? false;
+      place?.toggleAttribute('hidden', !deliver);
+      if (placeInput) placeInput.required = deliver;
+    };
+    form.addEventListener('change', syncPlace);
+    syncPlace();
+
+    enhanceForm(form, { onSuccess: () => syncPlace() });
+  });
+</script>

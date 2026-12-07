@@ -1,0 +1,97 @@
+---
+import Hours from './Hours.astro';
+import SocialLinks from './SocialLinks.astro';
+import { site } from '../data/site';
+import { useT, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const mapSrc = `https://maps.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=16&hl=${lang}&output=embed`;
+---
+<div class="visit">
+  <!-- Google Maps only loads after a click (no Google cookies without consent). -->
+  <div class="visit-map arch" data-map data-src={mapSrc} data-title={`${t('info.address')} — ${site.address.street}, ${site.address.city}`}>
+    <svg class="map-pattern" width="100%" height="100%" aria-hidden="true"><rect width="100%" height="100%" fill="url(#zellige-light)" /></svg>
+    <div class="map-cta">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 1 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      <p class="map-address">{site.address.street}<br />{site.address.zip} {site.address.city}</p>
+      <button type="button" class="btn btn--primary" data-map-load>{t('info.showMap')}</button>
+      <small>{t('info.mapNotice')}</small>
+    </div>
+  </div>
+
+  <div class="visit-info">
+    <div class="info-group">
+      <h3>{t('info.address')}</h3>
+      <address>{site.address.street}<br />{site.address.zip} {site.address.city}</address>
+      {site.insideOf && <p class="inside">{t('info.insideOf')} <strong>{site.insideOf}</strong></p>}
+      <a class="btn btn--ghost" href={site.mapsUrl} target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 1 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        {t('cta.directions')}
+      </a>
+    </div>
+
+    <div class="info-group">
+      <h3>{t('info.hours')}</h3>
+      <Hours lang={lang} />
+    </div>
+
+    <div class="info-group">
+      <h3>{t('info.phone')}</h3>
+      {site.phone
+        ? <a class="phone" href={`tel:${site.phone.replace(/\s/g, '')}`} dir="ltr">{site.phone}</a>
+        : <p class="muted">{t('info.phoneSoon')}</p>}
+    </div>
+
+    <div class="info-group">
+      <h3>{t('info.follow')}</h3>
+      <SocialLinks />
+    </div>
+  </div>
+</div>
+
+<style>
+  .visit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .visit-map { aspect-ratio: 4 / 5; background: var(--semoule-2); box-shadow: 0 0 0 1px var(--line), 0 0 0 10px var(--semoule), 0 0 0 11px rgb(212 154 42 / 0.6); }
+  .visit-map { position: relative; display: grid; place-items: center; isolation: isolate; }
+  .visit-map :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: sepia(0.25) saturate(0.85); }
+  .map-pattern { position: absolute; inset: 0; z-index: -1; }
+  .map-cta {
+    display: grid; justify-items: center; gap: 0.8rem; text-align: center;
+    padding: 2rem 1.5rem; margin: 1rem; max-width: 20rem;
+    background: var(--paper); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line);
+    color: var(--olivier);
+  }
+  .map-address { unicode-bidi: plaintext; color: var(--ink); font-weight: 500; }
+  .map-cta small { color: var(--ink-soft); font-size: 0.78rem; }
+  .visit-info { display: grid; gap: 2rem; }
+  h3 {
+    font-family: var(--font-body); font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--olivier);
+    margin-bottom: 0.7rem;
+  }
+  :global([dir='rtl']) h3 { font-family: var(--font-ar-body); letter-spacing: 0; font-size: 1rem; }
+  address { unicode-bidi: plaintext; font-style: normal; font-family: var(--font-display); font-size: var(--step-2); line-height: 1.2; margin-bottom: 1rem; }
+  :global([dir='rtl']) address { font-family: var(--font-display); }
+  .inside { margin: -0.4rem 0 1rem; color: var(--ink-soft); }
+  .phone { font-family: var(--font-display); font-size: var(--step-2); text-decoration: none; }
+  .muted { color: var(--ink-soft); }
+  @media (max-width: 820px) {
+    .visit-map { aspect-ratio: auto; min-height: 380px; }
+    .visit { grid-template-columns: 1fr; }
+    .visit-map { max-width: 520px; width: 100%; margin-inline: auto; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((box) => {
+    box.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = box.dataset.src!;
+      iframe.title = box.dataset.title ?? 'Google Maps';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      box.replaceChildren(iframe);
+    });
+  });
+</script>

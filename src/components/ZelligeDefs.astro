@@ -1,0 +1,36 @@
+---
+// Zellige lattice patterns (8-point stars), declared once per page
+// and reused with fill="url(#zellige-…)".
+const tile = (stroke: string, accent: string, opacity: number) => `
+  <rect width="60" height="60" fill="none"/>
+  <g fill="none" stroke="${stroke}" stroke-width="1.1" stroke-opacity="${opacity}">
+    <rect x="18" y="18" width="24" height="24"/>
+    <rect x="18" y="18" width="24" height="24" transform="rotate(45 30 30)"/>
+    <path d="M30 0v13M30 47v13M0 30h13M47 30h13"/>
+    <rect x="-12" y="-12" width="24" height="24"/>
+    <rect x="-12" y="-12" width="24" height="24" transform="rotate(45 0 0)"/>
+    <rect x="48" y="-12" width="24" height="24"/>
+    <rect x="48" y="-12" width="24" height="24" transform="rotate(45 60 0)"/>
+    <rect x="-12" y="48" width="24" height="24"/>
+    <rect x="-12" y="48" width="24" height="24" transform="rotate(45 0 60)"/>
+    <rect x="48" y="48" width="24" height="24"/>
+    <rect x="48" y="48" width="24" height="24" transform="rotate(45 60 60)"/>
+  </g>
+  <circle cx="30" cy="30" r="2.2" fill="${accent}"/>
+  <circle cx="0" cy="0" r="2.2" fill="${accent}"/><circle cx="60" cy="0" r="2.2" fill="${accent}"/>
+  <circle cx="0" cy="60" r="2.2" fill="${accent}"/><circle cx="60" cy="60" r="2.2" fill="${accent}"/>
+`;
+---
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="zellige-dark" width="60" height="60" patternUnits="userSpaceOnUse">
+      <Fragment set:html={tile('#d49a2a', '#a9bb74', 0.55)} />
+    </pattern>
+    <pattern id="zellige-light" width="60" height="60" patternUnits="userSpaceOnUse">
+      <Fragment set:html={tile('#436039', '#d49a2a', 0.22)} />
+    </pattern>
+    <pattern id="zellige-honey" width="60" height="60" patternUnits="userSpaceOnUse">
+      <Fragment set:html={tile('#1d2a19', '#f3efe3', 0.28)} />
+    </pattern>
+  </defs>
+</svg>

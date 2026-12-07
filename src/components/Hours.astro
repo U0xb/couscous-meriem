@@ -1,0 +1,51 @@
+---
+import { site } from '../data/site';
+import { dayName, useT, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<table class="hours" data-hours>
+  <caption class="visually-hidden">{t('info.hours')}</caption>
+  <tbody>
+    {site.hours.map((h) => (
+      <tr data-day={h.day}>
+        <th scope="row">{dayName(lang, h.day)}<span class="today-badge" hidden>{t('info.today')}</span></th>
+        <td>
+          {h.slots.length
+            ? h.slots.map(([open, close]) => <span class="slot" dir="ltr">{open} – {close}</span>)
+            : <span class="closed">{t('info.closed')}</span>}
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.45rem 0; border-bottom: 1px dashed currentColor; border-bottom-color: rgb(127 127 110 / 0.3); }
+  th { text-align: start; font-weight: 400; text-transform: capitalize; }
+  th { vertical-align: top; }
+  td { text-align: end; }
+  :global([dir='rtl']) td { text-align: left; }
+  .slot { display: block; }
+  .closed { opacity: 0.6; }
+  tr.is-today th, tr.is-today td { font-weight: 600; }
+  .today-badge {
+    margin-inline-start: 0.5rem;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.1rem 0.45rem; border-radius: 999px;
+    background: var(--miel); color: var(--cedre);
+    vertical-align: middle;
+  }
+</style>
+
+<script>
+  // Highlight today's row (Monday = 0).
+  const today = (new Date().getDay() + 6) % 7;
+  document.querySelectorAll<HTMLTableRowElement>(`[data-hours] tr[data-day="${today}"]`).forEach((row) => {
+    row.classList.add('is-today');
+    row.querySelector<HTMLElement>('.today-badge')?.removeAttribute('hidden');
+  });
+</script>

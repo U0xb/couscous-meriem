@@ -1,0 +1,164 @@
+---
+import Base from '../../layouts/Base.astro';
+import HeroArch from '../../components/HeroArch.astro';
+import ArchPanel from '../../components/ArchPanel.astro';
+import VisitBlock from '../../components/VisitBlock.astro';
+import { photos } from '../../data/photos';
+import Star from '../../components/Star.astro';
+import { langPaths, localePath, useList, useT, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const list = useList(lang);
+
+const trio = [
+  { cat: 'couscous', word: 'كسكس', tone: 'light' },
+  { cat: 'patisseries', word: 'حلويات', tone: 'honey' },
+  { cat: 'sandwichs', word: 'ساندويتش', tone: 'dark' },
+] as const;
+---
+<Base lang={lang} slug="">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow hero-in" style="--d:0">{t('hero.eyebrow')}</p>
+        <h1 class="hero-in" style="--d:1">{t('hero.title')}</h1>
+        <p class="hero-lead hero-in" style="--d:2">{t('hero.lead')}</p>
+        <div class="btn-row hero-in" style="--d:3">
+          <a class="btn btn--primary" href={localePath(lang, 'menu')}>{t('cta.menu')}</a>
+          <a class="btn btn--ghost" href={localePath(lang, 'evenements') + '#devis'}>{t('cta.quote')}</a>
+        </div>
+      </div>
+      <HeroArch lines={t('hero.arabic').split(' ')} caption={t('hero.arabicCaption')} />
+    </div>
+  </section>
+
+  <!-- The three specialities -->
+  <section class="section section--alt">
+    <div class="wrap">
+      <header class="section-head section-head--center reveal">
+        <p class="eyebrow">{t('home.trio.eyebrow')}</p>
+        <h2>{t('home.trio.title')}</h2>
+      </header>
+      <ul class="trio">
+        {trio.map((c, i) => (
+          <li class="trio-card reveal" style={`transition-delay:${i * 120}ms`}>
+            <a href={localePath(lang, 'menu') + '#' + c.cat}>
+              <ArchPanel word={c.word} tone={c.tone} image={photos[c.cat]} alt={t(`cat.${c.cat}`)} />
+              <h3>{t(`cat.${c.cat}`)}</h3>
+              <p>{t(`cat.${c.cat}.desc`)}</p>
+              <span class="trio-link">{t('home.trio.link')} <span aria-hidden="true" class="arrow">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Weddings & events -->
+  <section class="section section--dark events">
+    <div class="wrap events-grid">
+      <div class="reveal">
+        <p class="eyebrow">{t('home.events.eyebrow')}</p>
+        <h2 class="events-title">{t('home.events.title')}</h2>
+        <p class="events-lead">{t('home.events.lead')}</p>
+        <ul class="occasions">
+          {list('home.events.list').map((o) => <li><Star class="occ-star" />{o}</li>)}
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--honey" href={localePath(lang, 'evenements') + '#devis'}>{t('cta.quote')}</a>
+          <a class="btn btn--ghost" href={localePath(lang, 'evenements')}>{t('nav.events')}</a>
+        </div>
+      </div>
+      <div class="reveal events-art">
+        <ArchPanel word="ألف مبروك" tone="honey" ratio="3 / 4" image={photos.fete} alt={t('nav.events')} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Click & collect -->
+  <section class="section cc-band">
+    <div class="wrap cc-inner reveal">
+      <div>
+        <p class="eyebrow">{t('nav.cc')}</p>
+        <h2>{t('home.cc.title')}</h2>
+        <p class="cc-lead">{t('home.cc.lead')}</p>
+      </div>
+      <a class="btn btn--primary" href={localePath(lang, 'click-collect')}>{t('cta.order')}</a>
+    </div>
+  </section>
+
+  <!-- Visit -->
+  <section class="section section--alt" id="visite">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">{t('home.visit.eyebrow')}</p>
+        <h2>{t('home.visit.title')}</h2>
+      </header>
+      <VisitBlock lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(4rem, 8vw, 6rem); overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  h1 { font-size: var(--step-4); color: var(--cedre); }
+  .hero-lead { margin-block: 1.5rem 2.2rem; font-size: var(--step-1); color: var(--ink-soft); max-width: 34rem; }
+  .hero-in { opacity: 0; animation: heroIn 0.9s var(--ease) forwards; animation-delay: calc(var(--d) * 0.12s + 0.1s); }
+  @keyframes heroIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero-in { opacity: 1; animation: none; } }
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-grid :global(.hero-arch) { max-width: 320px; }
+  }
+
+  /* Trio */
+  .trio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .trio-card a { display: block; text-decoration: none; }
+  .trio-card :global(.arch-panel) { transition: transform 0.5s var(--ease); }
+  .trio-card a:hover :global(.arch-panel) { transform: translateY(-6px); }
+  .trio-card h3 { font-size: var(--step-2); margin-block: 1.4rem 0.5rem; }
+  .trio-card p { color: var(--ink-soft); }
+  .trio-link { display: inline-block; margin-top: 0.9rem; font-weight: 500; color: var(--olivier); }
+  .arrow { display: inline-block; transition: transform 0.3s var(--ease); }
+  .trio-card a:hover .arrow { transform: translateX(4px); }
+  :global([dir='rtl']) .arrow { transform: scaleX(-1); }
+  :global([dir='rtl']) .trio-card a:hover .arrow { transform: scaleX(-1) translateX(4px); }
+  @media (max-width: 820px) {
+    .trio { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; }
+  }
+
+  /* Events */
+  .events-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .events-title { font-size: var(--step-3); }
+  .events-lead { margin-block: 1.2rem 1.8rem; font-size: var(--step-1); color: rgb(243 239 227 / 0.8); max-width: 36rem; }
+  .occasions { list-style: none; padding: 0; margin: 0 0 2.2rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .occasions li {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.45rem 0.95rem; border: 1px solid rgb(243 239 227 / 0.25); border-radius: 999px; font-size: 0.95rem;
+  }
+  .occasions :global(.occ-star) { width: 12px; height: 12px; color: var(--miel); }
+  .events-art { max-width: 380px; width: 100%; justify-self: center; }
+  .events .btn--ghost { color: var(--semoule); }
+  @media (max-width: 860px) {
+    .events-grid { grid-template-columns: 1fr; }
+    .events-art { max-width: 280px; }
+  }
+
+  /* Click & collect band */
+  .cc-band { padding-block: clamp(3rem, 6vw, 4.5rem); }
+  .cc-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+    padding: clamp(1.8rem, 4vw, 3rem);
+    border: 1.5px solid var(--olivier);
+    border-radius: 999px 999px var(--radius) var(--radius) / 120px 120px var(--radius) var(--radius);
+    background: var(--paper);
+  }
+  .cc-inner h2 { font-size: var(--step-2); }
+  .cc-lead { margin-top: 0.6rem; color: var(--ink-soft); max-width: 36rem; }
+  .cc-inner .eyebrow { margin-bottom: 0.6rem; }
+</style>

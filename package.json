@@ -1,0 +1,23 @@
+{
+  "name": "couscous-meriem",
+  "version": "1.0.0",
+  "description": "Site de Chez Meriem — couscous et pâtisserie orientale, Rouen",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env node_modules/astro/bin/astro.mjs dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node --env-file-if-exists=.env ./dist/server/entry.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/node": "^11.1.15",
+    "astro": "^7.4.14",
+    "nodemailer": "^10.6.3"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.23"
+  }
+}

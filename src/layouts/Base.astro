@@ -1,0 +1,100 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ZelligeDefs from '../components/ZelligeDefs.astro';
+import { site } from '../data/site';
+import { langs, langMeta, localePath, useT, type Lang, type PageSlug } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  slug: PageSlug;
+  title?: string;
+  description?: string;
+}
+const { lang, slug, title, description } = Astro.props;
+const t = useT(lang);
+const meta = langMeta[lang];
+const fullTitle = title ? `${title} · Chez Meriem` : 'Chez Meriem · Couscous et pâtisserie orientale à Rouen';
+const desc = description ?? t('meta.description');
+const canonical = new URL(localePath(lang, slug), Astro.site);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Bakery',
+  name: site.legalName,
+  servesCuisine: ['Couscous', 'Pâtisserie orientale'],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.zip,
+    addressLocality: site.address.city,
+    addressCountry: 'FR',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  telephone: site.phone ? '+33' + site.phone.replace(/\s/g, '').slice(1) : undefined,
+  priceRange: site.priceRange,
+  openingHoursSpecification: site.hours.flatMap((h) =>
+    h.slots.map(([opens, closes]) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][h.day],
+      opens,
+      closes,
+    })),
+  ),
+  url: Astro.site?.toString(),
+  sameAs: [site.facebook, site.instagram],
+};
+---
+<!doctype html>
+<html lang={lang} dir={meta.dir} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(localePath(l, slug), Astro.site)} />)}
+    <meta name="theme-color" content="#f3efe3" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={new URL('/logo.jpg', Astro.site)} />
+    <meta property="og:locale" content={meta.locale.replace('-', '_')} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Gloock&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Jost:wght@400;500;600&display=swap"
+    />
+    <script is:inline>document.documentElement.classList.remove('no-js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t('skip')}</a>
+    <ZelligeDefs />
+    <Header lang={lang} slug={slug} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script>
+      // Fade sections in as they enter the viewport.
+      const els = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+          }),
+          { rootMargin: '0px 0px -10% 0px' },
+        );
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('is-in'));
+      }
+    </script>
+  </body>
+</html>

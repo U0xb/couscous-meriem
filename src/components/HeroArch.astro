@@ -1,0 +1,83 @@
+---
+// Signature element: a horseshoe arch filled with a slowly turning zellige
+// lattice, with a calligraphy blessing in the centre.
+import Sprig from './Sprig.astro';
+interface Props { lines: string[]; caption: string }
+const { lines, caption } = Astro.props;
+---
+<figure class="hero-arch">
+  <svg viewBox="0 0 400 580" role="img" aria-label={lines.join(' ')}>
+    <defs>
+      <clipPath id="arch-clip">
+        <path d="M40 580V300A175 175 0 1 1 360 300V580Z" />
+      </clipPath>
+      <radialGradient id="arch-glow" cx="50%" cy="52%" r="50%">
+        <stop offset="0" stop-color="#1d2a19" stop-opacity="0.96" />
+        <stop offset="0.55" stop-color="#1d2a19" stop-opacity="0.75" />
+        <stop offset="1" stop-color="#1d2a19" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <g clip-path="url(#arch-clip)">
+      <rect width="400" height="580" fill="#1d2a19" />
+      <g class="spin">
+        <rect x="-300" y="-250" width="1000" height="1100" fill="url(#zellige-dark)" />
+      </g>
+      <ellipse cx="200" cy="330" rx="210" ry="230" fill="url(#arch-glow)" />
+    </g>
+
+    <path class="arch-inner" d="M54 566V297A161 161 0 1 1 346 297V566Z" fill="none" />
+    <path class="arch-outline" d="M26 580V303A189 189 0 1 1 374 303V580" fill="none" pathLength="1" />
+
+    <g class="calli" text-anchor="middle" direction="rtl">
+      {lines.map((line, i) => (
+        <text x="200" y={300 + i * 92} style={`--i:${i}`}>{line}</text>
+      ))}
+    </g>
+  </svg>
+  <Sprig class="arch-sprig" />
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .hero-arch { position: relative; margin: 0; max-width: 440px; margin-inline: auto; width: 100%; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .spin { transform-origin: 200px 320px; animation: spin 240s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .arch-inner { stroke: var(--miel); stroke-opacity: 0.45; stroke-width: 1; }
+  .arch-outline {
+    stroke: var(--miel); stroke-width: 1.5;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: draw 2.2s 0.2s var(--ease) forwards;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .calli text {
+    font-family: var(--font-ar-display);
+    font-weight: 700;
+    font-size: 78px;
+    fill: var(--miel-clair);
+    opacity: 0;
+    animation: rise 1.2s var(--ease) forwards;
+    animation-delay: calc(0.9s + var(--i) * 0.25s);
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .hero-arch :global(.arch-sprig) {
+    position: absolute; top: 15%; left: 50%; translate: -50% 0;
+    width: 26px; color: var(--pistache);
+    opacity: 0; animation: rise 1s 0.7s var(--ease) forwards;
+  }
+  figcaption {
+    margin-top: 1rem; text-align: center;
+    font-size: 0.9rem; color: var(--ink-soft); font-style: italic;
+  }
+  :global([dir='rtl']) figcaption { font-style: normal; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spin { animation: none; }
+    .arch-outline { stroke-dashoffset: 0; animation: none; }
+    .calli text, .hero-arch :global(.arch-sprig) { opacity: 1; animation: none; }
+  }
+</style>

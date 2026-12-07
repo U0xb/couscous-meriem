@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import VisitBlock from '../../components/VisitBlock.astro';
+import { site } from '../../data/site';
+import { langPaths, localePath, useT, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+---
+<Base lang={lang} slug="contact" title={t('nav.contact')}>
+  <PageHero eyebrow={t('contact.eyebrow')} title={t('contact.title')} lead={t('contact.lead')}>
+    <div class="btn-row cta">
+      <a class="btn btn--primary" href={`mailto:${site.email}`}>{t('contact.write')}</a>
+      <a class="btn btn--ghost" href={localePath(lang, 'evenements') + '#devis'}>{t('cta.quote')}</a>
+    </div>
+  </PageHero>
+  <section class="section">
+    <div class="wrap">
+      <VisitBlock lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cta { margin-top: 2rem; }
+</style>

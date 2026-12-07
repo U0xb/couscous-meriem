@@ -39,7 +39,7 @@ const t = useT(lang);
       <aside class="cart" id="panier" aria-labelledby="cart-title">
         <form
           class="form cart-form"
-          action="/api/commande"
+          action={import.meta.env.PUBLIC_API === 'php' ? '/api/commande.php' : '/api/commande'}
           method="post"
           novalidate
           data-cc-form

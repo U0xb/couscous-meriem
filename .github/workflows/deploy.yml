@@ -1,5 +1,6 @@
-# On every push to main: build the site and publish the ready-to-run result
-# on the "deploy" branch. cPanel pulls that branch (no build on the hosting).
+# On every push to main: build the static + PHP version of the site, test it,
+# and publish it on the "deploy" branch. The cPanel hosting pulls that branch
+# with php/update.sh (nothing is built or installed on the hosting).
 name: Build for cPanel
 
 on:
@@ -23,50 +24,62 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
       - run: npm ci
-      - run: npm run build
+
+      - name: Build the static site
+        # The Node form routes need a server; on cPanel the PHP scripts replace them.
+        run: |
+          rm -rf src/pages/api
+          npm run build
         env:
+          DEPLOY_TARGET: php
+          PUBLIC_API: php
           # Optional repo variable (Settings → Secrets and variables → Actions → Variables)
           SITE_URL: ${{ vars.SITE_URL }}
+
+      - name: Assemble the site folder
+        run: |
+          mkdir -p out/site
+          cp -r dist/. out/site/
+          cp -r php/api out/site/api
+          cp php/update.sh out/update.sh
+
+      - name: Test pages and forms with a PHP server
+        run: |
+          for f in out/site/api/*.php; do php -l "$f"; done
+          MERIEM_DRY_RUN=1 php -S 127.0.0.1:8080 -t out/site > php.log 2>&1 &
+          sleep 2
+          curl -fsS -o /dev/null http://127.0.0.1:8080/
+          curl -fsS -o /dev/null http://127.0.0.1:8080/ar/menu/
+          curl -fsS http://127.0.0.1:8080/site-data.json | grep -q couscous-poulet
+          echo "--- quote form"
+          curl -sS http://127.0.0.1:8080/api/devis.php -H "accept: application/json" \
+            -F name="Smoke test" -F phone=0612345678 -F email=test@example.com \
+            -F eventType=Mariage -F date=2030-06-12 -F guests=50 -F consent=1 \
+            -F "products[]=Couscous" | tee /dev/stderr | grep -q '"ok":true'
+          echo "--- quote form, missing fields must be refused"
+          curl -sS http://127.0.0.1:8080/api/devis.php -H "accept: application/json" -F name=x \
+            | tee /dev/stderr | grep -q '"ok":false'
+          echo "--- order, Wednesday 12 June 2030 at 12:30 (open)"
+          curl -sS http://127.0.0.1:8080/api/commande.php -H "accept: application/json" \
+            -F 'cart={"couscous-poulet":2,"sandwich-kefta":1}' -F name="Smoke test" \
+            -F phone=0612345678 -F date=2030-06-12 -F time=12:30 \
+            | tee /dev/stderr | grep -q '"ok":true'
+          echo "--- order on a Monday must be refused (closed)"
+          curl -sS http://127.0.0.1:8080/api/commande.php -H "accept: application/json" \
+            -F 'cart={"couscous-poulet":1}' -F name="Smoke test" \
+            -F phone=0612345678 -F date=2030-06-10 -F time=12:30 \
+            | tee /dev/stderr | grep -q '"closed":true'
+          kill %1
+          echo "--- e-mails the server would have sent"
+          cat php.log
+
       - name: Publish to the deploy branch
         run: |
-          mkdir out
-          cp -r dist server.cjs .cpanel.yml out/
-          # The build is self-contained (all dependencies bundled), so the hosting has nothing
-          # to install or compile: "build" does nothing and "start" runs the server.
-          cat > out/package.json <<'JSON'
-          {
-            "name": "couscous-meriem",
-            "private": true,
-            "engines": { "node": ">=22" },
-            "scripts": {
-              "build": "echo Already built by GitHub Actions",
-              "start": "node server.cjs"
-            }
-          }
-          JSON
-          echo "node_modules/" > out/.gitignore
-          echo ".env" >> out/.gitignore
-          echo "tmp/" >> out/.gitignore
-          # Work outside the repository, so the test below cannot borrow its node_modules.
-          mv out "$RUNNER_TEMP/out"
-          cd "$RUNNER_TEMP/out"
-          # Hosting platforms often install with `npm ci`, which refuses to run without a lockfile.
-          npm install --package-lock-only --ignore-scripts
-
-          # Smoke test: do exactly what the hosting does, and refuse to publish if it fails.
-          npm ci
-          npm run build
-          PORT=4321 MAIL_DRY_RUN=true MAIL_TO=test@example.com npm start &
-          sleep 5
-          curl -fsS -o /dev/null http://127.0.0.1:4321/
-          curl -fsS -o /dev/null http://127.0.0.1:4321/ar/menu
-          curl -fsS http://127.0.0.1:4321/api/devis -H "accept: application/json" \
-            -F name="Smoke test" -F phone=0612345678 -F email=test@example.com \
-            -F eventType=Mariage -F date=2030-06-12 -F guests=50 -F consent=1 | grep -q '"ok":true'
-          kill %1
-          rm -rf node_modules
-
+          cd out
           git init -q -b deploy
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \

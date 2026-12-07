@@ -11,7 +11,7 @@ const pair = (key: keyof (typeof ui)['fr']) => list(key).map((label, i) => ({ la
 ---
 <form
   class="form quote-form"
-  action="/api/devis"
+  action={import.meta.env.PUBLIC_API === 'php' ? '/api/devis.php' : '/api/devis'}
   method="post"
   novalidate
   data-quote-form

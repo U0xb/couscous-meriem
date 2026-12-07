@@ -13,6 +13,11 @@ export const site = {
   phone: '02 35 62 81 92',
   email: 'contact@couscousmeriem.fr', // TODO: create this mailbox
   priceRange: '10–20 €',
+  // Opens Google Maps directly on the route to the shop, starting from the visitor's position.
+  directionsUrl:
+    'https://www.google.com/maps/dir/?api=1&destination=' +
+    encodeURIComponent('Couscous Meriem Pâtisserie orientale, 134 Rue Saint-Julien, 76100 Rouen'),
+  // The shop's Google Maps listing (reviews, photos).
   mapsUrl:
     'https://www.google.com/maps/place/Couscous+Meriem+P%C3%A2tisserie+orientale/@49.426416,1.0753146,17z/data=!4m6!3m5!1s0x47e0dfab17c59e75:0x11693ebb607e6397!8m2!3d49.426416!4d1.0753146',
   facebook: 'https://www.facebook.com/profile.php?id=100092575084998',

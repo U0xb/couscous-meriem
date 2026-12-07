@@ -49,6 +49,8 @@ jobs:
           echo ".env" >> out/.gitignore
           echo "tmp/" >> out/.gitignore
           cd out
+          # Hosting platforms often install with `npm ci`, which refuses to run without a lockfile.
+          npm install --package-lock-only --ignore-scripts
           git init -q -b deploy
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \

@@ -44,7 +44,20 @@ Avec `MAIL_DRY_RUN=true`, les e-mails sont écrits dans les logs au lieu d'être
 Protections anti-spam : un champ piège invisible (honeypot) et une limite de 5 envois par IP toutes les 10 minutes.
 Côté click & collect, les prix sont recalculés par le serveur à partir de `menu.ts`.
 
-## Déploiement (GetCaas / Docker)
+## Déploiement
+
+### cPanel (hébergement actuel, sans Node)
+
+Le site en ligne est la version « statique + PHP » : mêmes pages, mais les formulaires sont traités par les scripts de `php/api` au lieu des routes Node.
+
+1. `git push` sur `main` : GitHub Actions compile, teste et publie le résultat sur la branche `deploy`.
+2. Sur le serveur, en SSH : `bash ~/repositories/couscous-meriem/update.sh`.
+
+Les adresses mail se règlent sur le serveur dans `~/couscous/api/config.php` (modèle : `php/api/config.sample.php`). Ce fichier n'est jamais écrasé par une mise à jour.
+
+Si tu modifies la logique d'un formulaire, pense à la reporter des deux côtés : `src/pages/api/*.ts` (Node) et `php/api/*.php`.
+
+### Docker (version Node)
 
 ```bash
 docker build -t chez-meriem .
